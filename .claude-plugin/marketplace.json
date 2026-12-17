@@ -1,11 +1,14 @@
 {
   "name": "agentpoint",
-  "owner": { "name": "epavanello" },
+  "owner": {
+    "name": "epavanello"
+  },
   "plugins": [
     {
       "name": "agentpoint",
       "source": "./plugin",
-      "description": "Clickable links that open files, line ranges and git diffs in VS Code, Cursor and their forks."
+      "description": "Clickable links that open files with lines highlighted, git diffs and change sets in VS Code, Cursor and their forks.",
+      "keywords": ["vscode", "cursor", "code-review", "diff", "highlight", "links", "worktree"]
     }
   ]
 }

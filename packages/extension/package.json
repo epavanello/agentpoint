@@ -1,8 +1,8 @@
 {
   "name": "agentpoint",
-  "displayName": "Agentpoint — Code links for AI agents",
-  "description": "Links your coding agent writes in its reply: one click opens a file at a line range, a git diff or a whole change set, in the right repository or worktree. For VS Code and Cursor.",
-  "version": "0.1.0",
+  "displayName": "Agentpoint — Let AI agents open and highlight code",
+  "description": "Claude Code, Codex, Cursor and other coding agents write links in the chat; one click opens a file with the lines highlighted, a git diff or a whole change set in VS Code or Cursor, in the right repository or worktree.",
+  "version": "0.1.1",
   "publisher": "epavanello",
   "license": "MIT",
   "author": "Emanuele Pavanello",
@@ -21,18 +21,41 @@
     "vscode": "^1.90.0"
   },
   "categories": [
-    "Other",
-    "SCM Providers"
+    "AI",
+    "SCM Providers",
+    "Other"
   ],
   "keywords": [
-    "agent",
     "ai",
+    "agent",
+    "ai agent",
+    "coding agent",
     "claude",
+    "claude code",
     "codex",
+    "cursor",
+    "copilot",
+    "gemini",
+    "agent skills",
+    "skill",
     "code review",
+    "review",
+    "highlight",
+    "line range",
+    "go to line",
+    "open file",
     "diff",
-    "links",
-    "worktree"
+    "git diff",
+    "compare",
+    "changes",
+    "worktree",
+    "git",
+    "link",
+    "deep link",
+    "uri",
+    "navigation",
+    "explain code",
+    "pull request"
   ],
   "activationEvents": [
     "onUri",

@@ -4,8 +4,8 @@
 
 # Agentpoint
 
-**Your coding agent points, you click: the file, the lines, the diff, open in your editor.**
-For VS Code, Cursor and the other VS Code forks.
+**Your coding agent points, you click: the file with the lines highlighted, the diff, open in your editor.**
+For Claude Code, Codex, Cursor's agent and any agent that reads skills, in VS Code, Cursor and the other VS Code forks.
 
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/epavanello.agentpoint?label=VS%20Code%20Marketplace&color=0a7bbb)](https://marketplace.visualstudio.com/items?itemName=epavanello.agentpoint)
 [![Open VSX](https://img.shields.io/open-vsx/v/epavanello/agentpoint?label=Open%20VSX&color=a60ee5)](https://open-vsx.org/extension/epavanello/agentpoint)
