@@ -62,7 +62,7 @@
       <a id="open" class="button" hidden>Open in your editor</a>
       <p id="hint" class="muted" hidden>
         Nothing happened? Install the Agentpoint extension (<code>epavanello.agentpoint</code>) in
-        your editor. You can close this tab.
+        your editor. This tab closes itself once the editor opens.
       </p>
     </main>
     <script>
@@ -72,6 +72,8 @@
       const BLOCKED_SCHEMES = /^(javascript|data|vbscript|file|blob|about|http|https|ftp|ws|wss):/i;
       const AGENTPOINT_LINK =
         /^[a-z][a-z0-9+.-]*:\/\/epavanello\.agentpoint\/(open|diff|changes)\?/i;
+
+      const CLOSE_DELAY_MS = 500;
 
       const EDITORS = {
         vscode: 'VS Code',
@@ -102,6 +104,15 @@
         heading.textContent = `Opening in ${EDITORS[scheme] ?? scheme}…`;
         button.href = target;
         location.replace(target);
+        // The page loses focus once the editor comes forward. Closing it any earlier would also
+        // close the browser's "Open in editor?" prompt. Browsers only let a script close a tab
+        // with no history, such as one a chat app opened for the link.
+        addEventListener('blur', closeSoon, { once: true });
+        document.addEventListener('visibilitychange', () => document.hidden && closeSoon());
+      }
+
+      function closeSoon() {
+        setTimeout(() => window.close(), CLOSE_DELAY_MS);
       }
 
       handleLink();
