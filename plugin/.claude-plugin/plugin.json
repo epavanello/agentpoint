@@ -1,0 +1,8 @@
+{
+  "name": "agentpoint",
+  "description": "Clickable links that open files, line ranges and git diffs in VS Code, Cursor and their forks.",
+  "version": "0.1.0",
+  "author": { "name": "epavanello" },
+  "homepage": "https://github.com/epavanello/agentpoint",
+  "license": "MIT"
+}

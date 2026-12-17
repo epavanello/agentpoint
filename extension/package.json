@@ -1,0 +1,50 @@
+{
+  "name": "agentpoint",
+  "displayName": "Agentpoint",
+  "description": "Let coding agents point you at code: links that open a file, a line range or a git diff in your editor.",
+  "version": "0.1.0",
+  "publisher": "epavanello",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/epavanello/agentpoint"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "SCM Providers"
+  ],
+  "keywords": [
+    "agent",
+    "ai",
+    "claude",
+    "code review",
+    "diff",
+    "links"
+  ],
+  "activationEvents": [
+    "onUri",
+    "onStartupFinished"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=dist/extension.js --sourcemap",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "vscode:prepublish": "pnpm build",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.1"
+  }
+}
