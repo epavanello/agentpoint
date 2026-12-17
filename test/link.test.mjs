@@ -11,19 +11,30 @@ function git(cwd, ...args) {
   return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' }).trim();
 }
 
-function link(cwd, args, input) {
+function link(cwd, args, input, env = {}) {
   const result = spawnSync('node', [SCRIPT, ...args], {
     cwd,
     input,
     encoding: 'utf8',
-    env: { ...process.env, AGENTPOINT_SCHEME: 'cursor' }
+    // XDG_CONFIG_HOME away from the user's own config file.
+    env: {
+      ...process.env,
+      XDG_CONFIG_HOME: cwd,
+      AGENTPOINT_LINK: '',
+      AGENTPOINT_SCHEME: 'cursor',
+      ...env
+    }
   });
   return { stdout: result.stdout.trim(), stderr: result.stderr.trim(), status: result.status };
 }
 
-/** The URL of a printed markdown link, its query values read as the extension reads them. */
+const WEB_PAGE = 'https://epavanello.github.io/agentpoint/#';
+
+/** The editor URL of a printed markdown link, its query values read as the extension reads them. */
 function parse(markdown) {
-  const url = markdown.match(/\]\((.*)\)$/)[1];
+  const link = markdown.match(/\]\((.*)\)$/)[1];
+  assert.ok(link.startsWith(WEB_PAGE), `${link} goes through the web page`);
+  const url = link.slice(WEB_PAGE.length);
   const [, action, query] = url.match(/^cursor:\/\/epavanello\.agentpoint\/(\w+)\?(.*)$/);
   // The editor decodes the query once, then the extension splits it and decodes each value again.
   const params = Object.fromEntries(
@@ -91,6 +102,15 @@ describe('GIVEN a repository with a linked worktree', () => {
       assert.equal(parse(good).action, 'changes');
       assert.equal(bad, `ERROR (open missing.ts): no such file: ${path.join(repo, 'missing.ts')}`);
       assert.equal(status, 1);
+    });
+  });
+
+  describe('WHEN the links are set to direct', () => {
+    it('THEN prints the editor link itself', () => {
+      const { stdout } = link(repo, ['changes', '--base', 'main'], undefined, {
+        AGENTPOINT_LINK: 'direct'
+      });
+      assert.match(stdout, /\]\(cursor:\/\/epavanello\.agentpoint\/changes\?/);
     });
   });
 

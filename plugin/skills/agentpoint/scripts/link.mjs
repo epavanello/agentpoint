@@ -10,7 +10,9 @@
 // tab's title), --repo <dir> and --window current. Revisions are resolved to full SHAs, so a link
 // keeps showing the same thing after the branch moves; WORKTREE and INDEX stay as they are.
 // The editor is the URI scheme in ~/.config/agentpoint/config.json ({"scheme": "cursor"}) or
-// $AGENTPOINT_SCHEME; it defaults to vscode.
+// $AGENTPOINT_SCHEME; it defaults to vscode. Links go through an https page that hands them to the
+// editor, since most chat apps only make http(s) links clickable; {"link": "direct"} (or
+// $AGENTPOINT_LINK=direct) prints the editor link itself.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -18,6 +20,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 
 const EXTENSION_ID = 'epavanello.agentpoint';
+const WEB_PAGE = 'https://epavanello.github.io/agentpoint/';
 const SPECIAL_REVISIONS = new Set(['WORKTREE', 'INDEX']);
 const CONFIG_FILE = path.join(
   process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config'),
@@ -25,11 +28,15 @@ const CONFIG_FILE = path.join(
   'config.json'
 );
 
-function readScheme() {
-  if (process.env.AGENTPOINT_SCHEME) return process.env.AGENTPOINT_SCHEME;
-  if (!existsSync(CONFIG_FILE)) return 'vscode';
-  return JSON.parse(readFileSync(CONFIG_FILE, 'utf8')).scheme ?? 'vscode';
+function readConfig() {
+  const file = existsSync(CONFIG_FILE) ? JSON.parse(readFileSync(CONFIG_FILE, 'utf8')) : {};
+  return {
+    scheme: process.env.AGENTPOINT_SCHEME || file.scheme || 'vscode',
+    isDirect: (process.env.AGENTPOINT_LINK || file.link) === 'direct'
+  };
 }
+
+const config = readConfig();
 
 function git(cwd, args) {
   return execFileSync('git', ['-C', cwd, ...args], {
@@ -105,7 +112,9 @@ function buildUrl(action, params) {
     .filter(([, value]) => value !== undefined && value !== '')
     .map(([key, value]) => `${key}=${encodeValue(String(value))}`)
     .join('&');
-  return `${readScheme()}://${EXTENSION_ID}/${action}?${query}`;
+  const url = `${config.scheme}://${EXTENSION_ID}/${action}?${query}`;
+  // The fragment never reaches the page's server, so the repository paths stay on this machine.
+  return config.isDirect ? url : `${WEB_PAGE}#${url}`;
 }
 
 function shortRevision(revision) {

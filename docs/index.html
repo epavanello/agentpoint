@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>Agentpoint</title>
+    <link rel="icon" href="icon.png" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: Canvas;
+        color: CanvasText;
+      }
+      main {
+        max-width: 32rem;
+        padding: 2rem;
+        text-align: center;
+      }
+      img {
+        width: 64px;
+        height: 64px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      a.button {
+        display: inline-block;
+        margin: 1rem 0;
+        padding: 0.6rem 1.2rem;
+        border-radius: 6px;
+        background: #2f6fde;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      p.muted {
+        opacity: 0.7;
+        font-size: 0.9rem;
+      }
+      code {
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="icon.png" alt="" />
+      <h1 id="heading">Agentpoint</h1>
+      <p id="message">
+        Opens links from AI agents in VS Code, Cursor and their forks.
+        <a href="https://github.com/epavanello/agentpoint">About Agentpoint</a>
+      </p>
+      <a id="open" class="button" hidden>Open in your editor</a>
+      <p id="hint" class="muted" hidden>
+        Nothing happened? Install the Agentpoint extension (<code>epavanello.agentpoint</code>) in
+        your editor. You can close this tab.
+      </p>
+    </main>
+    <script>
+      // The editor link travels in the fragment, which the browser never sends to a server: the
+      // repository paths in it stay on this machine. Only Agentpoint links are followed, never a
+      // web or script URL.
+      const BLOCKED_SCHEMES = /^(javascript|data|vbscript|file|blob|about|http|https|ftp|ws|wss):/i;
+      const AGENTPOINT_LINK =
+        /^[a-z][a-z0-9+.-]*:\/\/epavanello\.agentpoint\/(open|diff|changes)\?/i;
+
+      const EDITORS = {
+        vscode: 'VS Code',
+        'vscode-insiders': 'VS Code Insiders',
+        cursor: 'Cursor',
+        windsurf: 'Windsurf',
+        vscodium: 'VSCodium'
+      };
+
+      function handleLink() {
+        const target = location.hash.slice(1);
+        const heading = document.getElementById('heading');
+        const button = document.getElementById('open');
+        const isAgentpoint = AGENTPOINT_LINK.test(target) && !BLOCKED_SCHEMES.test(target);
+        document.getElementById('message').hidden = isAgentpoint;
+        button.hidden = !isAgentpoint;
+        document.getElementById('hint').hidden = !isAgentpoint;
+        if (!target) {
+          heading.textContent = 'Agentpoint';
+          return;
+        }
+        if (!isAgentpoint) {
+          heading.textContent = 'Not an Agentpoint link';
+          button.removeAttribute('href');
+          return;
+        }
+        const scheme = target.slice(0, target.indexOf(':')).toLowerCase();
+        heading.textContent = `Opening in ${EDITORS[scheme] ?? scheme}…`;
+        button.href = target;
+        location.replace(target);
+      }
+
+      handleLink();
+      addEventListener('hashchange', handleLink);
+    </script>
+  </body>
+</html>

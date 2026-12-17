@@ -59,7 +59,11 @@ The editor is chosen by the URI scheme in `~/.config/agentpoint/config.json`:
 ```
 
 `vscode`, `cursor`, `vscode-insiders`, `windsurf` or any VS Code fork's scheme. Without the file
-the script uses `vscode`. If it is missing and you cannot tell which editor the user runs, ask
+the script uses `vscode`.
+
+The links are `https://epavanello.github.io/agentpoint/#<editor link>`: a page that hands the link
+to the editor, because chat apps only make http(s) links clickable. Paste them as printed. With
+`"link": "direct"` in the config the script prints the editor link itself. If it is missing and you cannot tell which editor the user runs, ask
 once and write the file.
 
 If the user says a link does nothing, the extension is probably not installed: it is

@@ -79,6 +79,17 @@ point it at [`link.mjs`](plugin/skills/agentpoint/scripts/link.mjs) from your `A
 
 Any VS Code fork's URI scheme works: `vscode`, `cursor`, `vscode-insiders`, `windsurf`, `vscodium`…
 
+Most chat apps (the Claude app, GitHub, Slack) only make `http(s)` links clickable, so the script
+wraps each editor link in [a small page](docs/index.html) on GitHub Pages that hands it to the
+editor: `https://epavanello.github.io/agentpoint/#cursor://epavanello.agentpoint/…`. The editor
+link sits after `#`, which the browser never sends to a server, so your paths stay on your
+machine; the page follows Agentpoint links only. Where editor links are clickable already (a
+terminal), print them directly with `"link": "direct"`:
+
+```json
+{ "scheme": "cursor", "link": "direct" }
+```
+
 ## Links
 
 `<scheme>://epavanello.agentpoint/<action>?<parameters>`
@@ -97,7 +108,7 @@ Any VS Code fork's URI scheme works: `vscode`, `cursor`, `vscode-insiders`, `win
 - `paths`: comma-separated files or folders that `changes` is limited to.
 - `title`: the editor tab's title. `window=current`: stay in the window that got the link.
 
-Values are percent-encoded, and `&` and `%` inside a value twice, because the editor decodes the
+The script prints them behind the web page unless `link` is `direct`. Values are percent-encoded, and `&` and `%` inside a value twice, because the editor decodes the
 query once before the extension reads it. The skill's script does all of this:
 
 ```bash
