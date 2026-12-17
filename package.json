@@ -1,0 +1,21 @@
+{
+  "name": "agentpoint-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm --filter agentpoint build",
+    "package": "pnpm build && pnpm --filter agentpoint package",
+    "check": "pnpm -r check",
+    "test": "pnpm -r test && node --test 'test/*.test.mjs'",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3"
+  }
+}

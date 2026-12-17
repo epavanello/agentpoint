@@ -1,7 +1,0 @@
-src/**
-node_modules/**
-**/*.map
-**/*.test.ts
-tsconfig.json
-vitest.config.*
-pnpm-lock.yaml

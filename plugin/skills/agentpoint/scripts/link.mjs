@@ -19,7 +19,11 @@ import path from 'node:path';
 
 const EXTENSION_ID = 'epavanello.agentpoint';
 const SPECIAL_REVISIONS = new Set(['WORKTREE', 'INDEX']);
-const CONFIG_FILE = path.join(process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config'), 'agentpoint', 'config.json');
+const CONFIG_FILE = path.join(
+  process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config'),
+  'agentpoint',
+  'config.json'
+);
 
 function readScheme() {
   if (process.env.AGENTPOINT_SCHEME) return process.env.AGENTPOINT_SCHEME;
@@ -28,7 +32,10 @@ function readScheme() {
 }
 
 function git(cwd, args) {
-  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  return execFileSync('git', ['-C', cwd, ...args], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe']
+  }).trim();
 }
 
 function parseArgs(argv) {
@@ -117,8 +124,11 @@ function build({ command, options }) {
     const location = lines ? `${relative}:${lines}` : relative;
     if (command === 'open') {
       const ref = resolveRevision(repo, options.ref);
-      if ((!ref || ref === 'WORKTREE') && !existsSync(target)) throw new Error(`no such file: ${target}`);
-      const label = options.label ?? (ref && ref !== 'WORKTREE' ? `${location} @ ${shortRevision(ref)}` : location);
+      if ((!ref || ref === 'WORKTREE') && !existsSync(target))
+        throw new Error(`no such file: ${target}`);
+      const label =
+        options.label ??
+        (ref && ref !== 'WORKTREE' ? `${location} @ ${shortRevision(ref)}` : location);
       return { label, url: buildUrl('open', { repo, path: relative, lines, ref, ...common }) };
     }
     if (!options.base) throw new Error('diff needs --base');
@@ -136,7 +146,9 @@ function build({ command, options }) {
       ?.split(',')
       .map((entry) => relativeTo(repo, realTarget(path.resolve(repo, entry.trim()))))
       .join(',');
-    const label = options.label ?? `${shortRevision(base)}..${shortRevision(head)}${paths ? ` (${paths})` : ''}`;
+    const label =
+      options.label ??
+      `${shortRevision(base)}..${shortRevision(head)}${paths ? ` (${paths})` : ''}`;
     return { label, url: buildUrl('changes', { repo, base, head, paths, ...common }) };
   }
   throw new Error(`unknown command "${command}": use open, diff, changes or batch`);
@@ -144,7 +156,9 @@ function build({ command, options }) {
 
 /** Splits a line like a shell would for plain words and "double quoted" or 'single quoted' ones. */
 function splitLine(line) {
-  return [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((match) => match[1] ?? match[2] ?? match[3]);
+  return [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
+    (match) => match[1] ?? match[2] ?? match[3]
+  );
 }
 
 function printLink({ label, url }) {
@@ -157,7 +171,10 @@ function main() {
     printLink(build(parseArgs(argv)));
     return;
   }
-  const lines = readFileSync(0, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean);
+  const lines = readFileSync(0, 'utf8')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
   let hasFailed = false;
   for (const line of lines) {
     try {

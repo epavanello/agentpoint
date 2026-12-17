@@ -29,7 +29,7 @@ describe('GIVEN an open link', () => {
         revision: { kind: 'worktree' },
         lines: { start: 10, end: 20 },
         isCurrentWindow: false,
-        title: undefined,
+        title: undefined
       });
     });
   });
@@ -44,7 +44,7 @@ describe('GIVEN an open link', () => {
   describe('WHEN the path leaves the repository', () => {
     it('THEN refuses it', () => {
       expect(() => parseRequest('/open', `repo=${REPO}&path=../secret`)).toThrow(
-        new RequestError('"../secret" is not inside /work/app.'),
+        new RequestError('"../secret" is not inside /work/app.')
       );
     });
   });
@@ -52,7 +52,7 @@ describe('GIVEN an open link', () => {
   describe('WHEN the range is reversed', () => {
     it('THEN refuses it', () => {
       expect(() => parseRequest('/open', `repo=${REPO}&path=a.ts&lines=20-10`)).toThrow(
-        new RequestError('"lines" is not a valid range: 20-10'),
+        new RequestError('"lines" is not a valid range: 20-10')
       );
     });
   });
@@ -65,7 +65,7 @@ describe('GIVEN a diff link', () => {
       expect(request).toMatchObject({
         kind: 'diff',
         base: { kind: 'commit', ref: 'abc123' },
-        head: { kind: 'worktree' },
+        head: { kind: 'worktree' }
       });
     });
   });
@@ -80,7 +80,7 @@ describe('GIVEN a diff link', () => {
   describe('WHEN the base is missing', () => {
     it('THEN refuses it', () => {
       expect(() => parseRequest('/diff', `repo=${REPO}&path=a.ts`)).toThrow(
-        new RequestError('Missing "base": the commit to compare from.'),
+        new RequestError('Missing "base": the commit to compare from.')
       );
     });
   });
@@ -88,7 +88,7 @@ describe('GIVEN a diff link', () => {
   describe('WHEN a revision looks like an option', () => {
     it('THEN refuses it', () => {
       expect(() => parseRequest('/diff', `repo=${REPO}&path=a.ts&base=--output=x`)).toThrow(
-        new RequestError('"base" is not a git revision: --output=x'),
+        new RequestError('"base" is not a git revision: --output=x')
       );
     });
   });
@@ -97,11 +97,14 @@ describe('GIVEN a diff link', () => {
 describe('GIVEN a changes link', () => {
   describe('WHEN it lists paths and asks for the current window', () => {
     it('THEN keeps the paths relative and the window flag', () => {
-      const request = parseRequest('/changes', `repo=${REPO}&base=main&head=feature&paths=src, docs/a.md&window=current`);
+      const request = parseRequest(
+        '/changes',
+        `repo=${REPO}&base=main&head=feature&paths=src, docs/a.md&window=current`
+      );
       expect(request).toMatchObject({
         kind: 'changes',
         paths: ['src', 'docs/a.md'],
-        isCurrentWindow: true,
+        isCurrentWindow: true
       });
     });
   });
@@ -111,7 +114,7 @@ describe('GIVEN an unknown action', () => {
   describe('WHEN the link is parsed', () => {
     it('THEN names the actions it knows', () => {
       expect(() => parseRequest('/blame', `repo=${REPO}`)).toThrow(
-        new RequestError('Unknown action "blame": use open, diff or changes.'),
+        new RequestError('Unknown action "blame": use open, diff or changes.')
       );
     });
   });

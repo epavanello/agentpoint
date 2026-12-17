@@ -43,7 +43,7 @@ export class PendingLinks {
       const claim = `${file}.${process.pid}.claimed`;
       const isClaimed = await fs.rename(file, claim).then(
         () => true,
-        () => false,
+        () => false
       );
       if (!isClaimed) continue;
       await fs.rm(claim, { force: true });

@@ -81,7 +81,7 @@ export function parseRequest(uriPath: string, query: string): Request {
   const common: RequestBase = {
     repo,
     isCurrentWindow: params.get('window') === 'current',
-    title: parseTitle(params.get('title')),
+    title: parseTitle(params.get('title'))
   };
 
   switch (kind) {
@@ -91,7 +91,7 @@ export function parseRequest(uriPath: string, query: string): Request {
         kind,
         file: parseFile(repo, params.get('path')),
         revision: parseRevision(params.get('ref'), 'ref') ?? { kind: 'worktree' },
-        lines: parseLines(params.get('lines')),
+        lines: parseLines(params.get('lines'))
       };
     case 'diff':
       return {
@@ -99,14 +99,14 @@ export function parseRequest(uriPath: string, query: string): Request {
         kind,
         file: parseFile(repo, params.get('path')),
         ...parseComparison(params),
-        lines: parseLines(params.get('lines')),
+        lines: parseLines(params.get('lines'))
       };
     case 'changes':
       return {
         ...common,
         kind,
         ...parseComparison(params),
-        paths: parsePaths(repo, params.get('paths')),
+        paths: parsePaths(repo, params.get('paths'))
       };
     default:
       throw new RequestError(`Unknown action "${kind}": use open, diff or changes.`);
@@ -114,7 +114,8 @@ export function parseRequest(uriPath: string, query: string): Request {
 }
 
 function parseRepo(value: string | undefined): string {
-  if (!value) throw new RequestError('Missing "repo": the absolute path of the repository or worktree.');
+  if (!value)
+    throw new RequestError('Missing "repo": the absolute path of the repository or worktree.');
   if (!path.isAbsolute(value)) throw new RequestError(`"repo" must be an absolute path: ${value}`);
   return trimTrailingSeparator(path.normalize(value));
 }
@@ -160,7 +161,8 @@ function parseRevision(value: string | undefined, name: string): Revision | unde
 function parseComparison(params: Map<string, string>): { base: Revision; head: Revision } {
   const base = parseRevision(params.get('base'), 'base');
   if (!base) throw new RequestError('Missing "base": the commit to compare from.');
-  if (base.kind === 'worktree') throw new RequestError('"base" cannot be WORKTREE: put it in "head".');
+  if (base.kind === 'worktree')
+    throw new RequestError('"base" cannot be WORKTREE: put it in "head".');
   const head = parseRevision(params.get('head'), 'head') ?? { kind: 'worktree' };
   return { base, head };
 }

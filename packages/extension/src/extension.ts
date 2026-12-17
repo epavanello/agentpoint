@@ -11,7 +11,7 @@ import {
   RequestError,
   type Revision,
   isInside,
-  parseRequest,
+  parseRequest
 } from './request';
 import type { API as GitApi, Change, GitExtension, Repository } from './vendor/git';
 
@@ -30,7 +30,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.onDidChangeWindowState((state) => {
       if (state.focused) runPendingLinks();
     }),
-    vscode.workspace.onDidChangeWorkspaceFolders(runPendingLinks),
+    vscode.workspace.onDidChangeWorkspaceFolders(runPendingLinks)
   );
   runPendingLinks();
 }
@@ -47,14 +47,18 @@ async function handleLink(uri: vscode.Uri): Promise<void> {
     }
     await pendingLinks.add({ repo, path: uri.path, query: uri.query });
     // Focuses the window that already has the folder, or opens a new one; either picks the link up.
-    await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(repo), { forceNewWindow: true });
+    await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(repo), {
+      forceNewWindow: true
+    });
   });
 }
 
 async function handlePendingLinks(): Promise<void> {
   const folders = await workspaceFolderPaths();
   if (folders.length === 0) return;
-  const links = await pendingLinks.claim((repo) => folders.some((folder) => isInside(repo, folder)));
+  const links = await pendingLinks.claim((repo) =>
+    folders.some((folder) => isInside(repo, folder))
+  );
   for (const link of links) {
     await reportErrors(() => run({ ...parseRequest(link.path, link.query), repo: link.repo }));
   }
@@ -80,7 +84,9 @@ async function resolveRepo(repo: string): Promise<string> {
 
 async function workspaceFolderPaths(): Promise<string[]> {
   const folders = vscode.workspace.workspaceFolders ?? [];
-  return Promise.all(folders.map((folder) => fs.realpath(folder.uri.fsPath).catch(() => folder.uri.fsPath)));
+  return Promise.all(
+    folders.map((folder) => fs.realpath(folder.uri.fsPath).catch(() => folder.uri.fsPath))
+  );
 }
 
 async function isOpenHere(repo: string): Promise<boolean> {
@@ -100,9 +106,14 @@ function run(request: Request): Promise<void> {
 
 async function openFile(request: OpenRequest): Promise<void> {
   const fileUri = vscode.Uri.file(path.join(request.repo, request.file));
-  const git = request.revision.kind === 'worktree' ? undefined : await prepareGit(request.repo, [request.revision]);
+  const git =
+    request.revision.kind === 'worktree'
+      ? undefined
+      : await prepareGit(request.repo, [request.revision]);
   if (!git) await assertExists(fileUri);
-  const document = await vscode.workspace.openTextDocument(git ? atRevision(git, fileUri, request.revision) : fileUri);
+  const document = await vscode.workspace.openTextDocument(
+    git ? atRevision(git, fileUri, request.revision) : fileUri
+  );
   const selection = request.lines && toRange(document, request.lines);
   const editor = await vscode.window.showTextDocument(document, { preview: false, selection });
   if (selection) editor.revealRange(selection, vscode.TextEditorRevealType.InCenter);
@@ -113,16 +124,21 @@ async function openDiff(request: DiffRequest): Promise<void> {
   const fileUri = vscode.Uri.file(path.join(request.repo, request.file));
   const left = atRevision(git, fileUri, request.base);
   const right = atRevision(git, fileUri, request.head);
-  const selection = request.lines && toRange(await vscode.workspace.openTextDocument(right), request.lines);
+  const selection =
+    request.lines && toRange(await vscode.workspace.openTextDocument(right), request.lines);
   const title =
-    request.title ?? `${path.basename(request.file)} (${revisionLabel(request.base)} ↔ ${revisionLabel(request.head)})`;
-  await vscode.commands.executeCommand('vscode.diff', left, right, title, { preview: false, selection });
+    request.title ??
+    `${path.basename(request.file)} (${revisionLabel(request.base)} ↔ ${revisionLabel(request.head)})`;
+  await vscode.commands.executeCommand('vscode.diff', left, right, title, {
+    preview: false,
+    selection
+  });
 }
 
 async function openChanges(request: ChangesRequest): Promise<void> {
   const git = await prepareGit(request.repo, [request.base, request.head]);
-  const changes = (await listChanges(git.repository, request)).filter((change) =>
-    isSelected(request, headPath(change)) || isSelected(request, change.originalUri),
+  const changes = (await listChanges(git.repository, request)).filter(
+    (change) => isSelected(request, headPath(change)) || isSelected(request, change.originalUri)
   );
   const comparison = `${revisionLabel(request.base)} ↔ ${revisionLabel(request.head)}`;
   if (changes.length === 0) {
@@ -132,7 +148,7 @@ async function openChanges(request: ChangesRequest): Promise<void> {
   const resources = changes.map((change) => [
     headPath(change),
     atRevision(git, change.originalUri, request.base),
-    atRevision(git, headPath(change), request.head),
+    atRevision(git, headPath(change), request.head)
   ]);
   const title = request.title ?? `${path.basename(request.repo)}: ${comparison}`;
   await vscode.commands.executeCommand('vscode.changes', title, resources);
@@ -180,7 +196,8 @@ async function getGitApi(): Promise<GitApi> {
   const extension = vscode.extensions.getExtension<GitExtension>('vscode.git');
   if (!extension) throw new RequestError('The built-in Git extension is missing.');
   const exports = extension.isActive ? extension.exports : await extension.activate();
-  if (!exports.enabled) throw new RequestError('The built-in Git extension is disabled (git.enabled).');
+  if (!exports.enabled)
+    throw new RequestError('The built-in Git extension is disabled (git.enabled).');
   return exports.getAPI(1);
 }
 
@@ -211,7 +228,9 @@ function revisionLabel(revision: Revision): string {
     case 'index':
       return 'Index';
     case 'commit':
-      return /^[0-9a-f]{40}$/.test(revision.ref) ? revision.ref.slice(0, SHORT_SHA_LENGTH) : revision.ref;
+      return /^[0-9a-f]{40}$/.test(revision.ref)
+        ? revision.ref.slice(0, SHORT_SHA_LENGTH)
+        : revision.ref;
   }
 }
 
